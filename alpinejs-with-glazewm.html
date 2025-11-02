@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Custom styles. -->
+  <link rel="stylesheet" type="text/css" href="./styles.css" />
+
+  <script src="./js/main.js" type="module"></script>
+</head>
+<body>
+  <div id="root">
+    <div class="app">
+      <div class="left">
+        <i class="logo nf nf-fa-windows"></i>
+        <template x-data x-if="$store.glazewm.get()">
+          <div class="workspaces">
+            <template x-for="workspace in $store.glazewm.get().currentWorkspaces">
+              <button
+                @click="() =>
+                  $store.glazewm.get().runCommand(
+                    `focus --workspace ${workspace.name}`,
+                  )
+                "
+                x-text="workspace.displayName ?? workspace.name"
+                class="workspace"
+                :class="{
+                  'focused': workspace.hasFocus,
+                  'displayed': workspace.isDisplayed
+                }"
+              ></button>
+            </template>
+          </div>
+        </template>
+      </div>
+
+      <div class="center">
+        <template x-data x-if="$store.date.get()">
+          <div class="date">
+            <span
+              x-text="
+                $store.date.get().weekday.slice(0, 1).toUpperCase()+
+                $store.date.get().weekday.slice(1)
+              "
+            ></span>&nbsp;
+            <span x-text="$store.date.get().day"></span>&nbsp;
+            <span x-text="$store.date.get().month"></span>&nbsp;
+            <span x-text="$store.date.get().year"></span>&nbsp;
+            <span x-text="$store.date.get().time" class="time"></span>
+          </div>
+        </template>
+        <template x-data x-if="$store.media?.get()?.currentSession !== null">
+          <div class="media-controls">
+            &nbsp;::::&nbsp;
+            <button
+              class="media-control nf nf-fa-backward"
+              @click="() => $store.media.get().previous()"
+            ></button>
+            <button
+              class="media-control nf"
+              :class="$store.media.get().isPlaying ? 'nf-fa-pause' : 'nf-fa-play'"
+              @click="() => $store.media.get().togglePlayPause()"
+            ></button>
+            <button
+              class="media-control nf nf-fa-forward"
+              @click="() => $store.media.get().next()"
+            ></button>
+            &nbsp;<span x-text="$store.media.get().title"></span>
+          </div>
+        </template>
+      </div>
+
+      <div x-data class="right">
+        <template x-if="$store.glazewm.get()?.isPaused">
+          <button
+            class="paused-button"
+            @click="() => $store.glazewm.get().runCommand('wm-toggle-pause')"
+          >
+            PAUSED
+          </button>
+        </template>
+        <template x-for="bindingMode in $store.glazewm.get()?.bindingModes ?? []">
+          <button
+            class="binding-mode"
+            @click="() =>
+              $store.glazewm.get().runCommand(
+                `wm-disable-binding-mode --name ${bindingMode.name}`,
+              )
+            "
+            x-text="bindingMode.displayName ?? bindingMode.name"
+          ></button>
+        </template>
+        <template x-if="$store.glazewm.get()?.tilingDirection">
+          <button
+            class="tiling-direction nf"
+            :class="$store.glazewm.get().tilingDirection === 'horizontal' ? 'nf-md-swap_horizontal' : 'nf-md-swap_vertical'"
+            @click="() => $store.glazewm.get().runCommand('toggle-tiling-direction')"
+          ></button>
+        </template>
+        <template x-if="$store.network.get()">
+          <div class="network">
+            <span x-html="getNetworkIcon($store.network.get())"></span>
+            <span x-text="$store.network.get().defaultGateway?.ssid"></span>
+          </div>
+        </template>
+        <template x-if="$store.memory.get()">
+          <div class="memory">
+            <i class="nf nf-fae-chip"></i>
+            <span x-text="`${Math.round($store.memory.get().usage)}%`"></span>
+          </div>
+        </template>
+        <template x-if="$store.cpu.get()">
+          <div class="cpu">
+            <i class="nf nf-oct-cpu"></i>
+            <!-- Change the text color if the CPU usage is high. -->
+            <span :class="output.cpu.usage > 85 ? 'high-usage' : ''}">
+            <span x-text="`${Math.round($store.cpu.get().usage)}%`"></span>
+            </span>
+          </div>
+        </template>
+        <template x-if="$store.battery.get()">
+          <div class="battery">
+            <!-- Show icon for whether battery is charging. -->
+            <template x-if="$store.battery.get().isCharging">
+              <i class="nf nf-md-power_plug charging-icon"></i>
+            </template>
+            <span x-html="getBatteryIcon($store.battery.get())"></span>
+            <span x-text="${Math.round($store.battery.get().chargePercent)}%"></span>
+          </div>
+        </template>
+        <template x-if="$store.weather.get()">
+          <div class="weather">
+            <span x-html="getWeatherIcon($store.weather.get())"></span>
+            <span x-text="`${$store.weather.get().celsiusTemp}°C`"></span>
+          </div>
+        </template>
+        <template x-if="$store.keyboard.get()">
+          <div x-html="getKeyboardLayoutIcon()" class="keyboard-layout"></div>
+        </template>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
